@@ -126,6 +126,23 @@ class Board:
             self.status = f"checkmate_{self.turn}"
         elif self.is_in_stalemate(self.turn):
             self.status = "stalemate"
+        elif self.is_insufficient_material():
+            self.status = "draw_insufficient"
+
+    def is_insufficient_material(self):
+        #* Dead position: K vs K, K+B vs K, K+N vs K, or only same-colour bishops
+        minors = []
+        for r in range(8):
+            for c in range(8):
+                p = self.grid[r][c]
+                if p is None or p.piece_type == "king":
+                    continue
+                if p.piece_type in ("pawn", "rook", "queen"):
+                    return False
+                minors.append((p.piece_type, (r + c) % 2))
+        if len(minors) <= 1:
+            return True
+        return all(t == "bishop" for t, _ in minors) and len({sq for _, sq in minors}) == 1
 
     def get_legal_move(self, row, col):
         legal = []
@@ -402,9 +419,7 @@ class Piece:
 
     def load_image(self, size):
         filename = f"{self.color}_{self.piece_type}.png" 
-        # Direct the path past the 'assets' folder and the 'chess' subfolder
-        ori_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "asset", "chess")
-        
+        ori_path = r"C:\Users\User\OneDrive\Documents\Python\chess" 
         path = os.path.join(ori_path, filename) 
         image = Image.open(path) 
         image = image.convert("RGBA")
@@ -1075,6 +1090,8 @@ class ChessApp(Tk):
                 self.board.status = f"checkmate_{nxt}"
             elif self.board.is_in_stalemate(nxt):
                 self.board.status = "stalemate"
+            elif self.board.is_insufficient_material():
+                self.board.status = "draw_insufficient"
 
             if popup is not None:
                 popup.destroy()
@@ -1155,6 +1172,8 @@ class ChessApp(Tk):
                 messagebox.showinfo("Game Over", f"Checkmate! The winner is {winner}!")
             elif self.board.status == "stalemate":
                 messagebox.showinfo("Game Over", "Stalemate! The game ends with draw.")
+            elif self.board.status == "draw_insufficient":
+                messagebox.showinfo("Game Over", "Draw! Insufficient material to checkmate.")
 
     def tick_time(self):
         if self.board.status != "playing":
