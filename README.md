@@ -11,7 +11,7 @@ A GUI-based (Graphical User Interface) chess game built using **Python**, the **
    - Castling (kingside and queenside)
    - En Passant
    - Pawn promotion
-   - Detection of Check, Checkmate, and Stalemate
+   - Detection of Check, Checkmate, Stalemate, and Insufficient Material
 2. **Game Modes & AI:**
    - AI Difficulty Levels: Easy, Medium, and Hard (powered by the Minimax algorithm with Alpha-Beta Pruning)
    - 1v1 Mode (Human vs. Human)
